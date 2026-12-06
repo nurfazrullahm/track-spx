@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PAKETCHECKER — SPX Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --panel: #ffffff;
+      --red: #e8232a;
+      --blue: #1a1aff;
+      --yellow: #ffe600;
+      --muted: #6b6b6b;
+      --border: 2.5px solid var(--ink);
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-lg: 6px 6px 0 var(--ink);
+      --radius: 4px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #f0ebe0;
+        --paper: #111111;
+        --panel: #1c1c1c;
+        --red: #ff3a3a;
+        --blue: #4a4aff;
+        --shadow: 4px 4px 0 rgba(240,235,224,.25);
+        --shadow-lg: 6px 6px 0 rgba(240,235,224,.25);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, var(--ink) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: .04;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      background: var(--red);
+      border-bottom: var(--border);
+      overflow: hidden;
+    }
+    .speed-lines {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .speed-lines::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -10%; width: 120%; height: 200%;
+      background: repeating-linear-gradient(92deg, transparent, transparent 18px, rgba(0,0,0,.06) 18px, rgba(0,0,0,.06) 20px);
+    }
+    .header-inner {
+      max-width: 960px; margin: 0 auto;
+      padding: 20px 24px 16px;
+      display: flex; align-items: flex-end; gap: 16px;
+      position: relative;
+    }
+    .logo {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      color: #fff; letter-spacing: 3px; line-height: 1;
+      text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 var(--ink);
+    }
+    .logo-sub {
+      font-size: .65rem; font-weight: 700;
+      color: var(--yellow); letter-spacing: 4px;
+      text-transform: uppercase; display: block; margin-top: 2px;
+    }
+    .sfx {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(1.2rem, 4vw, 2rem);
+      color: var(--yellow);
+      text-shadow: 2px 2px 0 var(--ink);
+      letter-spacing: 2px;
+      transform: rotate(-8deg);
+      display: inline-block; margin-bottom: 4px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 1;
+      max-width: 960px; margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    /* ── ADD PANEL ── */
+    .add-panel {
+      background: var(--panel);
+      border: var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 24px; margin-bottom: 32px;
+      position: relative;
+    }
+    .add-panel::before {
+      content: 'INPUT RESI';
+      position: absolute; top: -11px; left: 16px;
+      background: var(--yellow); color: var(--ink);
+      font-family: 'Bangers', cursive; font-size: .85rem; letter-spacing: 2px;
+      padding: 0 8px; border: 2px solid var(--ink); border-radius: 2px;
+    }
+    .input-row {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;
+    }
+    input[type=text] {
+      flex: 1; min-width: 200px;
+      padding: 10px 14px;
+      font-family: 'Inter', sans-serif; font-size: .95rem; font-weight: 600;
+      background: var(--paper); color: var(--ink);
+      border: var(--border); border-radius: var(--radius);
+      outline: none; transition: box-shadow .15s;
+    }
+    input[type=text]::placeholder { color: var(--muted); font-weight: 400; }
+    input[type=text]:focus { box-shadow: var(--shadow); }
+    input.label-inp { max-width: 180px; }
+
+    .btn {
+      padding: 10px 20px;
+      font-family: 'Bangers', cursive; font-size: 1.05rem; letter-spacing: 1.5px;
+      cursor: pointer; border: var(--border); border-radius: var(--radius);
+      transition: transform .1s, box-shadow .1s; white-space: nowrap;
+    }
+    .btn:active { transform: translate(2px,2px); box-shadow: none !important; }
+    .btn-add     { background: var(--blue); color: #fff; box-shadow: var(--shadow); }
+    .btn-add:hover { box-shadow: var(--shadow-lg); }
+    .btn-refresh { background: var(--yellow); color: var(--ink); box-shadow: var(--shadow); }
+    .btn-refresh:hover { box-shadow: var(--shadow-lg); }
+    .btn-del {
+      background: var(--red); color: #fff;
+      border: var(--border); border-radius: var(--radius);
+      padding: 6px 12px;
+      font-family: 'Bangers', cursive; font-size: .85rem; letter-spacing: 1px;
+      cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+    }
+    .btn-del:active { transform: translate(1px,1px); box-shadow: none; }
+    .btn-sm { padding: 4px 10px; font-size: .8rem; }
+
+    /* ── SECTION HEADER ── */
+    .sec-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+    }
+    .sec-title {
+      font-family: 'Bangers', cursive; font-size: 1.6rem; letter-spacing: 2px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .badge {
+      background: var(--red); color: #fff;
+      font-family: 'Bangers', cursive; font-size: 1rem;
+      padding: 2px 10px; border: 2px solid var(--ink); border-radius: 20px;
+    }
+    .last-upd { font-size: .75rem; color: var(--muted); font-weight: 600; }
+
+    /* ── CARDS ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+      transition: transform .15s, box-shadow .15s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translate(-2px,-2px); box-shadow: var(--shadow-lg); }
+
+    .card-top {
+      background: var(--ink); color: var(--paper);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-label { font-weight: 900; font-size: .9rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .card-body { padding: 14px; flex: 1; }
+    .card-resi { font-size: .65rem; font-weight: 600; opacity: .5; font-family: monospace; letter-spacing: 1px; margin-top: 10px; }
+
+    .card-footer {
+      border-top: var(--border); padding: 8px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--paper);
+    }
+    .spx-sm { font-family: 'Bangers', cursive; font-size: .75rem; letter-spacing: 2px; color: var(--muted); }
+
+    /* ── STATUS BADGE ── */
+    .sbadge {
+      display: inline-block;
+      font-family: 'Bangers', cursive; font-size: .85rem; letter-spacing: 1.5px;
+      padding: 3px 10px; border: 2px solid var(--ink); border-radius: 2px;
+      margin-bottom: 10px;
+    }
+    .s-delivered { background: #22c55e; color: #fff; }
+    .s-transit   { background: var(--blue); color: #fff; }
+    .s-pickup    { background: #f97316; color: #fff; }
+    .s-pending   { background: var(--yellow); color: var(--ink); }
+    .s-unknown   { background: var(--muted); color: #fff; }
+    .s-error     { background: var(--red); color: #fff; }
+
+    .desc { font-size: .82rem; line-height: 1.5; margin-bottom: 8px; min-height: 40px; }
+    .time { font-size: .7rem; color: var(--muted); font-weight: 600; }
+
+    /* ── HISTORY TOGGLE ── */
+    .hist-toggle {
+      font-family: 'Bangers', cursive; font-size: .8rem; letter-spacing: 1px;
+      background: none; border: 1.5px solid var(--muted); border-radius: 2px;
+      color: var(--muted); padding: 2px 8px; cursor: pointer; margin-top: 8px;
+    }
+    .hist-toggle:hover { border-color: var(--ink); color: var(--ink); }
+    .history {
+      margin-top: 10px;
+      border-top: 1.5px dashed var(--muted);
+      padding-top: 10px;
+      display: none;
+    }
+    .history.open { display: block; }
+    .hist-item {
+      display: flex; gap: 10px; margin-bottom: 8px;
+      font-size: .75rem; line-height: 1.4;
+    }
+    .hist-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ink); flex-shrink: 0; margin-top: 4px;
+      border: 2px solid var(--ink);
+    }
+    .hist-dot.first { background: var(--red); }
+    .hist-time { color: var(--muted); white-space: nowrap; font-size: .68rem; }
+
+    /* ── SKELETON ── */
+    .skel {
+      border-radius: 2px; border: 1px solid var(--muted);
+      animation: shimmer 1.2s infinite;
+      background: linear-gradient(90deg, var(--paper) 25%, var(--muted) 50%, var(--paper) 75%);
+      background-size: 200% 100%;
+    }
+    .skel-status { height: 24px; width: 120px; margin-bottom: 10px; }
+    .skel-text   { height: 13px; width: 90%; margin-bottom: 6px; }
+    .skel-text2  { height: 13px; width: 60%; }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── EMPTY ── */
+    .empty {
+      grid-column: 1 / -1; text-align: center;
+      padding: 60px 20px;
+      border: 2.5px dashed var(--muted); border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .empty-sfx {
+      font-family: 'Bangers', cursive; font-size: 3rem; letter-spacing: 4px;
+      display: block; margin-bottom: 8px; color: var(--ink); opacity: .15;
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--ink); color: var(--paper);
+      font-family: 'Bangers', cursive; font-size: 1rem; letter-spacing: 1.5px;
+      padding: 10px 20px;
+      border: 2px solid var(--red); border-radius: var(--radius);
+      box-shadow: var(--shadow); z-index: 999;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 540px) {
+      input.label-inp { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="speed-lines"></div>
+  <div class="header-inner">
+    <div>
+      <span class="logo">PAKETCHECKER</span>
+      <span class="logo-sub">SPX Express Tracker</span>
+    </div>
+    <span class="sfx">GO!!</span>
+  </div>
+</header>
+
+<main>
+  <div class="add-panel">
+    <div class="input-row">
+      <input type="text" id="inResi"  placeholder="Nomor resi SPX..." />
+      <input type="text" id="inLabel" class="label-inp" placeholder="Label (opsional)" />
+      <button class="btn btn-add" onclick="addResi()">+ TAMBAH</button>
+    </div>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">
+      STATUS PAKET <span class="badge" id="countBadge">0</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="last-upd" id="lastUpd"></span>
+      <button class="btn btn-refresh" onclick="refreshAll()">⟳ REFRESH SEMUA</button>
+    </div>
+  </div>
+
+  <div class="cards" id="grid"></div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+  // ── CONFIG ──
+  const API_BASE = 'https://api-spx-318v.vercel.app/track';
+  const STORE_KEY = 'spx_v3';
+
+  // ── STATE ──
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch {}
+
+  // ── STATUS MAP ──
+  const STATUS = {
+    delivered: { label: 'TERKIRIM ✓',       cls: 's-delivered' },
+    transit:   { label: 'DALAM PERJALANAN',  cls: 's-transit'   },
+    pickup:    { label: 'DIJEMPUT',          cls: 's-pickup'    },
+    pending:   { label: 'MENUNGGU',          cls: 's-pending'   },
+    unknown:   { label: 'TIDAK DIKETAHUI',   cls: 's-unknown'   },
+    error:     { label: 'GAGAL FETCH',       cls: 's-error'     },
+  };
+
+  function parseStatus(raw = '') {
+    const s = raw.toUpperCase();
+    if (/DELIVERED|DITERIMA|TERKIRIM/.test(s))                    return 'delivered';
+    if (/ON PROCESS|PROCESS|TRANSIT|PERJALANAN|BERANGKAT/.test(s)) return 'transit';
+    if (/PICKUP|DIJEMPUT|COLLECTED|PICKED/.test(s))               return 'pickup';
+    if (/PENDING|MENUNGGU|WAITING/.test(s))                       return 'pending';
+    return 'unknown';
+  }
+
+  function fmtTime(raw) {
+    if (!raw) return '';
+    try { return new Date(raw).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+    catch { return raw; }
+  }
+
+  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+
+  // ── FETCH ──
+  async function fetchResi(resi) {
+    try {
+      const r = await fetch(`${API_BASE}?awb=${encodeURIComponent(resi)}`, { signal: AbortSignal.timeout(15000) });
+      const data = await r.json();
+      if (data.status !== 200) return { statusKey: 'error', desc: data.message || 'Resi tidak ditemukan', time: '', history: [] };
+      const summary = data.data?.summary || {};
+      const history = data.data?.history || [];
+      const latest  = history[0] || {};
+      return {
+        statusKey: parseStatus(summary.status),
+        desc:      latest.desc || summary.desc || summary.status || 'Status tidak diketahui',
+        time:      latest.date || summary.date || '',
+        history
+      };
+    } catch {
+      return { statusKey: 'error', desc: 'Gagal mengambil data. Coba refresh.', time: '', history: [] };
+    }
+  }
+
+  // ── RENDER ──
+  function render() {
+    const grid = document.getElementById('grid');
+    document.getElementById('countBadge').textContent = list.length;
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="empty"><span class="empty-sfx">...</span><p>Belum ada resi. Tambah nomor resi di atas.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((item, i) => {
+      const sm = STATUS[item.statusKey] || STATUS.unknown;
+      const histHtml = (item.history || []).map((h, hi) => `
+        <div class="hist-item">
+          <div class="hist-dot ${hi === 0 ? 'first' : ''}"></div>
+          <div>
+            <div class="hist-time">${fmtTime(h.date)}</div>
+            <div>${h.desc || '—'}</div>
+          </div>
+        </div>`).join('');
+
+      const body = item.loading
+        ? `<div class="skel skel-status"></div><div class="skel skel-text"></div><div class="skel skel-text2"></div>`
+        : `<span class="sbadge ${sm.cls}">${sm.label}</span>
+           <div class="desc">${item.desc || '—'}</div>
+           <div class="time">${fmtTime(item.time)}</div>
+           ${(item.history||[]).length > 1
+             ? `<button class="hist-toggle" onclick="toggleHist(${i})">▼ RIWAYAT (${item.history.length})</button>
+                <div class="history" id="hist-${i}">${histHtml}</div>`
+             : ''}`;
+
+      return `
+        <div class="card">
+          <div class="card-top">
+            <span class="card-label">${item.label || 'Paket #' + (i+1)}</span>
+            <button class="btn-del" onclick="removeResi(${i})">✕</button>
+          </div>
+          <div class="card-body">
+            ${body}
+            <div class="card-resi">${item.resi}</div>
+          </div>
+          <div class="card-footer">
+            <span class="spx-sm">SPX EXPRESS</span>
+            <button class="btn btn-refresh btn-sm" onclick="refreshOne(${i})">⟳</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── HISTORY TOGGLE ──
+  function toggleHist(i) {
+    const el = document.getElementById(`hist-${i}`);
+    if (!el) return;
+    el.classList.toggle('open');
+    const btn = el.previousElementSibling;
+    if (btn) btn.textContent = el.classList.contains('open')
+      ? `▲ RIWAYAT (${list[i].history.length})`
+      : `▼ RIWAYAT (${list[i].history.length})`;
+  }
+
+  // ── ADD ──
+  async function addResi() {
+    const resi  = document.getElementById('inResi').value.trim().toUpperCase();
+    const label = document.getElementById('inLabel').value.trim();
+    if (!resi) { toast('Masukkan nomor resi dulu!'); return; }
+    if (list.find(r => r.resi === resi)) { toast('Resi sudah ada!'); return; }
+    list.push({ resi, label, statusKey: 'pending', desc: '', time: '', history: [], loading: true });
+    document.getElementById('inResi').value = '';
+    document.getElementById('inLabel').value = '';
+    save(); render();
+    await updateOne(list.length - 1);
+  }
+
+  // ── REMOVE ──
+  function removeResi(i) {
+    list.splice(i, 1); save(); render();
+  }
+
+  // ── UPDATE ONE ──
+  async function updateOne(i) {
+    list[i].loading = true; render();
+    const result = await fetchResi(list[i].resi);
+    list[i] = { ...list[i], ...result, loading: false };
+    save(); render();
+  }
+
+  function refreshOne(i) { updateOne(i); }
+
+  // ── REFRESH ALL ──
+  async function refreshAll() {
+    if (list.length === 0) { toast('Nggak ada resi!'); return; }
+    list.forEach(item => item.loading = true);
+    render();
+    await Promise.all(list.map((_, i) => updateOne(i)));
+    document.getElementById('lastUpd').textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
+    toast('Semua resi diperbarui!');
+  }
+
+  // ── TOAST ──
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // ── ENTER KEY ──
+  document.getElementById('inResi').addEventListener('keydown',  e => { if (e.key === 'Enter') addResi(); });
+  document.getElementById('inLabel').addEventListener('keydown', e => { if (e.key === 'Enter') addResi(); });
+
+  // ── INIT ──
+  render();
+  if (list.length > 0) refreshAll();
+</script>
+</body>
+</html>
