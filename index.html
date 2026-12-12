@@ -1037,7 +1037,9 @@ document.getElementById('inLabel').addEventListener('keydown',e=>{if(e.key==='En
 
 /* ══ SHOPEE STOCK CHECKER ══ */
 const SHOP_API='https://shopee.co.id/api/v4/item/get';
-const SHOP_PROXIES=[
+// Ganti ke URL deploy-an api/stock.js kamu sendiri (lihat file stock-proxy.js) — jauh lebih stabil daripada proxy publik.
+const SHOP_OWN_PROXY='https://track-spx.vercel.app/api/stock';
+const SHOP_PUBLIC_PROXIES=[
   u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
   u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
   u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)
@@ -1064,31 +1066,47 @@ const shopImgUrl=h=>`https://down-id.img.susercontent.com/file/${h}`;
 const fmtRp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 function stockTier(n){if(n==null)return'unk';if(n<=0)return'habis';if(n<=10)return'low';return'ok';}
 
+function buildShopResult(item,entry){
+  const models=(item.models||[]).map(m=>({
+    name:m.name||'Default',
+    price:(m.price>0?m.price:item.price)/100000,
+    stock:m.stock??0
+  }));
+  const totalStock=item.stock??models.reduce((a,m)=>a+(m.stock||0),0);
+  return{
+    name:item.name||entry.label||'Produk',
+    image:item.image?shopImgUrl(item.image):'',
+    priceMin:(item.price_min||item.price)/100000,
+    priceMax:(item.price_max||item.price)/100000,
+    stock:totalStock,
+    sold:item.historical_sold??item.sold??null,
+    models
+  };
+}
+
 async function fetchShopItem(entry){
-  const api=`${SHOP_API}?itemid=${entry.itemid}&shopid=${entry.shopid}`;
   let lastErr=null;
-  for(const build of SHOP_PROXIES){
+  // 1) proxy sendiri dulu (kalau sudah diganti dari placeholder)
+  if(!SHOP_OWN_PROXY.includes('track-spx.vercel.app')){
+    try{
+      const r=await fetch(`${SHOP_OWN_PROXY}?itemid=${entry.itemid}&shopid=${entry.shopid}`,{signal:AbortSignal.timeout(12000)});
+      if(r.ok){
+        const json=await r.json();
+        if(json?.data)return buildShopResult(json.data,entry);
+        lastErr=new Error(json?.error||'Barang tidak ditemukan / link salah');
+      }else lastErr=new Error('HTTP '+r.status+' dari proxy sendiri');
+    }catch(e){lastErr=e;}
+  }
+  // 2) fallback proxy publik
+  const api=`${SHOP_API}?itemid=${entry.itemid}&shopid=${entry.shopid}`;
+  for(const build of SHOP_PUBLIC_PROXIES){
     try{
       const r=await fetch(build(api),{signal:AbortSignal.timeout(12000)});
       if(!r.ok){lastErr=new Error('HTTP '+r.status+' dari proxy');continue;}
       const json=await r.json();
       const item=json?.data;
       if(!item){lastErr=new Error(json?.error_msg||'Barang tidak ditemukan / link salah');continue;}
-      const models=(item.models||[]).map(m=>({
-        name:m.name||'Default',
-        price:(m.price>0?m.price:item.price)/100000,
-        stock:m.stock??0
-      }));
-      const totalStock=item.stock??models.reduce((a,m)=>a+(m.stock||0),0);
-      return{
-        name:item.name||entry.label||'Produk',
-        image:item.image?shopImgUrl(item.image):'',
-        priceMin:(item.price_min||item.price)/100000,
-        priceMax:(item.price_max||item.price)/100000,
-        stock:totalStock,
-        sold:item.historical_sold??item.sold??null,
-        models
-      };
+      return buildShopResult(item,entry);
     }catch(e){
       lastErr=(e&&e.name==='TypeError')?new Error('Koneksi ke proxy diblokir / gagal (CORS, jaringan, atau diblokir browser).'):e;
     }
