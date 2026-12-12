@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PaketChecker — Sedang Maintenance</title>
-<meta name="claude:search" content="Halaman maintenance bertema manga/komik untuk situs PaketChecker, dengan panel merah bergerigi, garis kecepatan, watermark kanji, dan tombol coba lagi.">
+<meta name="claude:search" content="Halaman maintenance bertema manga untuk PaketChecker: panel merah bergerigi, dua lapis garis kecepatan berputar berlawanan arah, watermark kanji melayang, bintang kerlap-kerlip, speech bubble berdenyut, progress bar yang bergetar, transisi flash gaya ganti panel saat dibuka, dan tombol coba lagi dengan efek riak tinta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Bangers&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Yomogi&display=swap" rel="stylesheet">
 <style>
@@ -35,8 +35,15 @@ body{background:var(--paper);color:var(--ink);font-family:var(--f2);position:rel
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 ::selection{background:var(--gold);color:var(--ink)}
 
+/* ── page-turn flash on load ── */
+.flash{position:fixed;inset:0;z-index:999;background:var(--ink);pointer-events:none;
+  animation:flashOut .8s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes flashOut{0%{opacity:1}55%{opacity:.92}100%{opacity:0;visibility:hidden}}
+
 .hg{position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(circle,var(--ink) 1px,transparent 1px);background-size:14px 14px;opacity:.038}
+  background-image:radial-gradient(circle,var(--ink) 1px,transparent 1px);background-size:14px 14px;opacity:.038;
+  animation:dotsDrift 16s linear infinite}
+@keyframes dotsDrift{0%{background-position:0 0}100%{background-position:56px 56px}}
 .hg2{position:fixed;inset:0;pointer-events:none;z-index:0;
   background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(0,0,0,.025) 28px,rgba(0,0,0,.025) 29px);opacity:.6}
 
@@ -58,30 +65,48 @@ header{position:relative;z-index:10;background:var(--red);overflow:hidden;paddin
     transparent 57deg,rgba(0,0,0,.06) 58.5deg,transparent 60deg,transparent 79deg,rgba(0,0,0,.05) 80.5deg,transparent 82deg);
   animation:spinL 22s linear infinite}
 @keyframes spinL{to{transform:translateX(-50%) rotate(360deg)}}
+.hsl2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hsl2::before{content:'';position:absolute;top:-55%;left:50%;width:250%;height:230%;transform:translateX(-50%);
+  background:conic-gradient(from 12deg at 50% 50%,transparent 0deg,rgba(255,255,255,.08) 1deg,transparent 2.3deg,
+    transparent 23deg,rgba(255,255,255,.07) 24.3deg,transparent 25.6deg,transparent 47deg,rgba(255,255,255,.05) 48.3deg,transparent 49.6deg);
+  animation:spinR 17s linear infinite reverse}
+@keyframes spinR{to{transform:translateX(-50%) rotate(-360deg)}}
 .hhlt{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(0,0,0,.08) 1.5px,transparent 1.5px);background-size:10px 10px;opacity:.5}
-.kw{position:absolute;top:50%;transform:translateY(-55%);font-family:var(--f0);color:rgba(0,0,0,.09);line-height:1;
-  pointer-events:none;user-select:none;writing-mode:vertical-rl;font-size:clamp(3.2rem,15vw,8rem);animation:kwPulse 4.5s ease-in-out infinite alternate}
+.kw{position:absolute;top:50%;font-family:var(--f0);color:rgba(0,0,0,.09);line-height:1;
+  pointer-events:none;user-select:none;writing-mode:vertical-rl;font-size:clamp(3.2rem,15vw,8rem);animation:kwPulse 4.5s ease-in-out infinite}
 .kw.L{left:-5px}.kw.R{right:-5px}
-@keyframes kwPulse{from{opacity:.09}to{opacity:.18}}
+@keyframes kwPulse{0%,100%{opacity:.09;transform:translateY(-55%) translateX(0)}50%{opacity:.18;transform:translateY(-55%) translateX(4px)}}
+.star{position:absolute;color:var(--gold);opacity:0;pointer-events:none;text-shadow:0 0 6px rgba(255,190,0,.6);
+  font-size:var(--sz,1rem);animation:starTwinkle var(--sd,2.6s) ease-in-out var(--sdl,0s) infinite}
+@keyframes starTwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(30deg)}}
 .hdr-top{max-width:720px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px));
   display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative}
 .vol-tag{font-family:var(--f3);font-weight:700;font-size:.62rem;letter-spacing:3px;color:rgba(255,255,255,.95);
   background:rgba(0,0,0,.35);padding:3px 11px;border:1.5px solid rgba(255,255,255,.4);border-radius:2px}
 .theme-btn{font-family:var(--f1);font-size:.8rem;letter-spacing:2px;background:rgba(0,0,0,.65);color:#fff;
-  border:2px solid rgba(255,255,255,.4);border-radius:2px;padding:5px 13px;cursor:pointer;transition:background .15s}
-.theme-btn:hover{background:rgba(0,0,0,.88)}
+  border:2px solid rgba(255,255,255,.4);border-radius:2px;padding:5px 13px;cursor:pointer;transition:background .15s,transform .15s}
+.theme-btn:hover{background:rgba(0,0,0,.88);transform:translateY(-2px)}
+.theme-btn:active{transform:translateY(1px)}
 .hdr-body{max-width:720px;margin:0 auto;padding:60px max(16px,env(safe-area-inset-left,0px)) 10px;position:relative;text-align:center}
-.chapt{font-family:var(--f3);font-size:.78rem;font-weight:700;letter-spacing:5px;color:rgba(255,255,255,.55);margin-bottom:10px}
+.chapt{font-family:var(--f3);font-size:.78rem;font-weight:700;letter-spacing:5px;color:rgba(255,255,255,.55);margin-bottom:10px;
+  animation:chapIn .5s ease-out .95s both}
+@keyframes chapIn{from{opacity:0}to{opacity:1}}
 .title{font-family:var(--f0);font-size:clamp(2.1rem,9vw,4rem);color:#fff;line-height:.95;letter-spacing:2px;
-  -webkit-text-stroke:2.5px var(--ink);text-shadow:5px 5px 0 var(--ink);animation:logoB 3.2s ease-in-out infinite}
+  -webkit-text-stroke:2.5px var(--ink);text-shadow:5px 5px 0 var(--ink);
+  animation:logoB 3.2s ease-in-out 1.1s infinite,titleIn .6s cubic-bezier(.34,1.56,.64,1) .55s both}
 @keyframes logoB{0%,100%{text-shadow:5px 5px 0 var(--ink)}50%{text-shadow:6px 6px 0 var(--ink),0 0 30px rgba(255,185,0,.4)}}
+@keyframes titleIn{0%{opacity:0;transform:translateX(-70px) rotate(-8deg)}100%{opacity:1;transform:translateX(0) rotate(0)}}
 .sub{font-family:var(--f1);font-size:clamp(.95rem,3.2vw,1.3rem);letter-spacing:3px;color:var(--gold);
-  -webkit-text-stroke:.5px var(--ink);text-shadow:2px 2px 0 var(--ink);margin-top:10px}
+  -webkit-text-stroke:.5px var(--ink);text-shadow:2px 2px 0 var(--ink);margin-top:10px;
+  animation:subIn .55s ease-out .8s both}
+@keyframes subIn{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
 .sfx{position:absolute;font-family:var(--f1);color:var(--gold);letter-spacing:2px;line-height:1;
   -webkit-text-stroke:1px rgba(0,0,0,.4);text-shadow:2px 2px 0 rgba(0,0,0,.35);pointer-events:none}
-.sfx.s1{top:8%;left:4%;font-size:clamp(1rem,3vw,1.6rem);transform:rotate(-12deg);animation:sfxPop 2.4s ease-in-out infinite}
-.sfx.s2{top:10%;right:4%;font-size:clamp(.85rem,2.5vw,1.25rem);transform:rotate(9deg);animation:sfxPop 2.4s .3s ease-in-out infinite}
-@keyframes sfxPop{0%,100%{transform:scale(1) rotate(var(--r,0deg))}50%{transform:scale(1.12) rotate(var(--r,0deg))}}
+.sfx.s1{top:8%;left:4%;font-size:clamp(1rem,3vw,1.6rem);animation:sfxPop 2.4s ease-in-out infinite}
+.sfx.s2{top:10%;right:4%;font-size:clamp(.85rem,2.5vw,1.25rem);animation:sfxPop 2.4s .3s ease-in-out infinite}
+.sfx.s3{top:72%;left:2%;font-size:clamp(.7rem,2.1vw,1rem);animation:sfxPop 2.8s .6s ease-in-out infinite}
+.sfx.s4{top:75%;right:3%;font-size:clamp(.7rem,2.1vw,1rem);animation:sfxPop 2.8s .9s ease-in-out infinite}
+@keyframes sfxPop{0%,100%{transform:scale(1) rotate(var(--r,0deg))}50%{transform:scale(1.16) rotate(calc(var(--r,0deg) + 5deg))}}
 
 /* ── Chapter bar ── */
 .chap{position:relative;z-index:5;background:var(--ink);color:var(--paper);font-family:var(--f1);font-size:.76rem;
@@ -95,20 +120,26 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:40px max(
 
 .panel{background:var(--panel);border:4px solid var(--ink);border-radius:4px;box-shadow:var(--shL);
   padding:34px 26px 26px;position:relative;text-align:center;
-  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%)}
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);
+  animation:panelIn .65s cubic-bezier(.34,1.56,.64,1) .6s both}
+@keyframes panelIn{0%{opacity:0;transform:translateY(46px) scale(.92) rotate(-2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 .panel::after{content:'';position:absolute;top:0;right:0;width:26px;height:26px;background:var(--paper2);
   border-left:4px solid var(--ink);border-bottom:4px solid var(--ink)}
 .panel::before{content:'';position:absolute;inset:7px;border:1.5px solid rgba(0,0,0,.07);border-radius:2px;pointer-events:none}
 .p-tag{position:absolute;top:-18px;left:18px;background:var(--gold);color:var(--ink);font-family:var(--f1);
   font-size:1rem;letter-spacing:2.5px;padding:3px 14px;border:3px solid var(--ink);border-radius:2px;
   transform:rotate(-2.5deg);box-shadow:var(--sh);animation:tagW 3.2s ease-in-out infinite}
-@keyframes tagW{0%,100%{transform:rotate(-2.5deg)}40%{transform:rotate(-3.5deg)}70%{transform:rotate(-1.8deg)}}
+@keyframes tagW{0%,100%{transform:rotate(-2.5deg) scale(1)}40%{transform:rotate(-4deg) scale(1.05)}70%{transform:rotate(-1.5deg) scale(1)}}
 
-.face{font-family:var(--f0);font-size:3rem;line-height:1;margin-bottom:14px;display:inline-block;
+.face-wrap{position:relative;display:inline-block;margin-bottom:14px}
+.face{font-family:var(--f0);font-size:3rem;line-height:1;display:inline-block;
   animation:faceShake 2.6s ease-in-out infinite}
-@keyframes faceShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes faceShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.drop{position:absolute;top:-4px;right:-16px;font-size:1.2rem;animation:dropBounce 1.8s ease-in-out infinite}
+@keyframes dropBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(7px) rotate(10deg)}}
 
-.sbw{position:relative;display:inline-block;margin-bottom:18px}
+.sbw{position:relative;display:inline-block;margin-bottom:18px;animation:burstGlow 2.4s ease-in-out infinite}
+@keyframes burstGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(204,20,20,0))}50%{filter:drop-shadow(0 0 9px rgba(204,20,20,.45))}}
 .sburst{position:absolute;inset:-14px -20px;background:var(--red);z-index:-1;
   clip-path:polygon(50% 0%,54% 8%,61% 1%,63% 12%,72% 5%,70% 17%,80% 11%,75% 23%,86% 20%,78% 31%,91% 32%,80% 41%,
     94% 46%,81% 52%,94% 60%,80% 63%,88% 73%,74% 73%,78% 85%,64% 81%,63% 94%,52% 87%,50% 100%,48% 87%,37% 94%,
@@ -119,7 +150,9 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:40px max(
 .msg{font-size:1rem;line-height:1.75;margin-bottom:20px;max-width:46ch;margin-inline:auto}
 .msg b{font-family:var(--f1);letter-spacing:.5px}
 
-.bar-wrap{max-width:320px;margin:0 auto 24px}
+.bar-wrap{max-width:320px;margin:0 auto 24px;animation:meterShake 6s ease-in-out infinite}
+@keyframes meterShake{0%,88%,100%{transform:translateX(0) rotate(0)}90%{transform:translateX(-3px) rotate(-1deg)}
+  92%{transform:translateX(3px) rotate(1deg)}94%{transform:translateX(-2px) rotate(0)}96%{transform:translateX(2px) rotate(0)}}
 .bar-label{font-family:var(--f1);font-size:.72rem;letter-spacing:2.5px;color:var(--muted);margin-bottom:6px;text-align:center}
 .bar-track{height:8px;background:var(--paper2);border:2px solid var(--ink);border-radius:2px;overflow:hidden;position:relative}
 .bar-fill{position:absolute;inset:0;width:40%;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));
@@ -127,9 +160,14 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:40px max(
 @keyframes barSlide{0%{left:-45%}100%{left:100%}}
 @keyframes barGleam{0%{background-position:0 0}100%{background-position:200% 0}}
 
-.btn{padding:12px 24px;font-family:var(--f1);font-size:1.05rem;letter-spacing:2px;cursor:pointer;
+.btn-wrap{display:inline-block;animation:btnBreathe 2.2s ease-in-out infinite}
+@keyframes btnBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.btn{position:relative;overflow:hidden;padding:12px 24px;font-family:var(--f1);font-size:1.05rem;letter-spacing:2px;cursor:pointer;
   border:3px solid var(--ink);border-radius:3px;background:var(--blue);color:#fff;box-shadow:var(--sh);
   transition:transform .08s,box-shadow .08s}
+.btn::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;
+  background:rgba(255,255,255,.55);transform:translate(-50%,-50%) scale(0);opacity:0;transition:transform .5s ease-out,opacity .5s ease-out}
+.btn:hover::after{transform:translate(-50%,-50%) scale(9);opacity:1}
 .btn:hover{transform:translate(-3px,-3px);box-shadow:var(--shL)}
 .btn:active{transform:translate(4px,4px);box-shadow:none}
 
@@ -144,7 +182,7 @@ footer{text-align:center;padding:16px 16px 44px;font-family:var(--f3);font-size:
 </style>
 </head>
 <body>
-
+<div class="flash"></div>
 <div class="hg"></div>
 <div class="hg2"></div>
 <div class="fx" style="--t:92%;--l:6%;--d:20s;--delay:0s;--r:-12deg;--s:1rem">ZZZ...</div>
@@ -154,9 +192,14 @@ footer{text-align:center;padding:16px 16px 44px;font-family:var(--f3);font-size:
 
 <header>
   <div class="hsl"></div>
+  <div class="hsl2"></div>
   <div class="hhlt"></div>
   <span class="kw L">休</span>
   <span class="kw R">載</span>
+  <span class="star" style="--sz:1.1rem;--sd:2.3s;--sdl:.2s;top:14%;left:16%">✦</span>
+  <span class="star" style="--sz:.8rem;--sd:2.9s;--sdl:1.1s;top:22%;right:20%">✦</span>
+  <span class="star" style="--sz:.65rem;--sd:2.5s;--sdl:.6s;top:42%;left:10%">✧</span>
+  <span class="star" style="--sz:.7rem;--sd:3.1s;--sdl:1.6s;top:48%;right:12%">✧</span>
   <div class="hdr-top">
     <span class="vol-tag">VOL.00 · MAINTENANCE ARC</span>
     <button class="theme-btn" onclick="toggleTheme()">[ MODE ]</button>
@@ -164,6 +207,8 @@ footer{text-align:center;padding:16px 16px 44px;font-family:var(--f3);font-size:
   <div class="hdr-body">
     <div class="sfx s1" style="--r:-12deg">ZZZ...</div>
     <div class="sfx s2" style="--r:9deg">GOMEN!!</div>
+    <div class="sfx s3" style="--r:-6deg">DOKI</div>
+    <div class="sfx s4" style="--r:7deg">HUFT!!</div>
     <div class="chapt">— SEDANG PERBAIKAN —</div>
     <div class="title">MAINTENANCE</div>
     <div class="sub">PAKETCHECKER LAGI ISTIRAHAT SEBENTAR</div>
@@ -175,7 +220,7 @@ footer{text-align:center;padding:16px 16px 44px;font-family:var(--f3);font-size:
 <main>
   <div class="panel">
     <div class="p-tag">STATUS!!</div>
-    <div class="face">(￣ω￣;)</div>
+    <div class="face-wrap"><span class="face">(￣ω￣;)</span><span class="drop">💦</span></div>
     <div class="sbw"><span class="sburst"></span><span class="sblbl">OFFLINE SEMENTARA</span></div>
     <div class="msg">
       Tenang, bukan kiamat — cuma lagi ada <b>perbaikan di balik layar</b> biar PaketChecker
@@ -186,7 +231,7 @@ footer{text-align:center;padding:16px 16px 44px;font-family:var(--f3);font-size:
       <div class="bar-label">MEMPERBAIKI...</div>
       <div class="bar-track"><div class="bar-fill"></div></div>
     </div>
-    <button class="btn" onclick="location.reload()">↻ COBA LAGI</button>
+    <div class="btn-wrap"><button class="btn" onclick="location.reload()">↻ COBA LAGI</button></div>
     <div class="eta">Perkiraan selesai: <span id="eta">beberapa saat lagi</span></div>
   </div>
 </main>
@@ -200,12 +245,20 @@ footer{text-align:center;padding:16px 16px 44px;font-family:var(--f3);font-size:
 </footer>
 
 <script>
-(()=>{const s=localStorage.getItem('spx_theme');if(s==='light'||s==='dark')document.documentElement.setAttribute('data-theme',s)})();
+try{
+  const s=localStorage.getItem('spx_theme');
+  if(s==='light'||s==='dark')document.documentElement.setAttribute('data-theme',s);
+}catch(e){}
 function toggleTheme(){
   const c=document.documentElement.getAttribute('data-theme');
   const n=c==='dark'?'light':c==='light'?null:(matchMedia('(prefers-color-scheme:dark)').matches?'light':'dark');
-  if(n){document.documentElement.setAttribute('data-theme',n);localStorage.setItem('spx_theme',n);}
-  else{document.documentElement.removeAttribute('data-theme');localStorage.removeItem('spx_theme');}
+  try{
+    if(n){document.documentElement.setAttribute('data-theme',n);localStorage.setItem('spx_theme',n);}
+    else{document.documentElement.removeAttribute('data-theme');localStorage.removeItem('spx_theme');}
+  }catch(e){
+    if(n)document.documentElement.setAttribute('data-theme',n);
+    else document.documentElement.removeAttribute('data-theme');
+  }
 }
 // Ganti teks di bawah ini kalau mau kasih perkiraan waktu selesai yang spesifik,
 // misalnya: document.getElementById('eta').textContent = 'sekitar jam 18.00 WIB';
