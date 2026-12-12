@@ -1086,17 +1086,16 @@ function buildShopResult(item,entry){
 
 async function fetchShopItem(entry){
   let lastErr=null;
-  // 1) proxy sendiri dulu (kalau sudah diganti dari placeholder)
-  if(!SHOP_OWN_PROXY.includes('track-spx.vercel.app')){
-    try{
-      const r=await fetch(`${SHOP_OWN_PROXY}?itemid=${entry.itemid}&shopid=${entry.shopid}`,{signal:AbortSignal.timeout(12000)});
-      if(r.ok){
-        const json=await r.json();
-        if(json?.data)return buildShopResult(json.data,entry);
-        lastErr=new Error(json?.error||'Barang tidak ditemukan / link salah');
-      }else lastErr=new Error('HTTP '+r.status+' dari proxy sendiri');
-    }catch(e){lastErr=e;}
-  }
+  // 1) proxy sendiri dulu — selalu dicoba, apapun isi SHOP_OWN_PROXY-nya.
+  // Kalau belum di-deploy / salah / down, fetch ini gagal sendiri dan jatuh ke fallback — nggak butuh pengecekan placeholder yang gampang salah kalau di-edit manual.
+  try{
+    const r=await fetch(`${SHOP_OWN_PROXY}?itemid=${entry.itemid}&shopid=${entry.shopid}`,{signal:AbortSignal.timeout(12000)});
+    if(r.ok){
+      const json=await r.json();
+      if(json?.data)return buildShopResult(json.data,entry);
+      lastErr=new Error(json?.error||'Barang tidak ditemukan / link salah');
+    }else lastErr=new Error('HTTP '+r.status+' dari proxy sendiri ('+SHOP_OWN_PROXY+')');
+  }catch(e){lastErr=new Error('Proxy sendiri gagal dihubungi: '+(e?.message||e));}
   // 2) fallback proxy publik
   const api=`${SHOP_API}?itemid=${entry.itemid}&shopid=${entry.shopid}`;
   for(const build of SHOP_PUBLIC_PROXIES){
